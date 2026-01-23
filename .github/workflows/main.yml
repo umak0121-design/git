@@ -1,7 +1,7 @@
 name: Gown Stock Checker
 on:
   schedule:
-    - cron: '*/20 * * * *' # 20分おき
+    - cron: '*/2 * * * *'
   workflow_dispatch:
 jobs:
   check:
