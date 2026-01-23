@@ -2,7 +2,6 @@ name: Gown Stock Checker
 
 on:
   schedule:
-    # 20分おきに実行 (UTC時間なので日本時間の20分おきになります)
     - cron: '*/5 * * * *'
   workflow_dispatch: # 手動で実行するボタンを表示させる設定
 
@@ -25,4 +24,4 @@ jobs:
           playwright install chromium --with-deps
 
       - name: Run script
-        run: python stock_checker.py
+        run: python gown.py
