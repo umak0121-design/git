@@ -1,22 +1,28 @@
 name: Gown Stock Checker
+
 on:
   schedule:
-    - cron: '*/2 * * * *'
-  workflow_dispatch:
+    # 20分おきに実行 (UTC時間なので日本時間の20分おきになります)
+    - cron: '*/5 * * * *'
+  workflow_dispatch: # 手動で実行するボタンを表示させる設定
+
 jobs:
-  check:
+  build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v3
+
       - name: Set up Python
         uses: actions/setup-python@v4
         with:
           python-version: '3.9'
+
       - name: Install dependencies
         run: |
-          pip install requests playwright
+          pip install -r requirements.txt
+          # Playwrightに必要なブラウザとOSの依存ライブラリをインストール
           playwright install chromium --with-deps
-      - name: Run checker
-        env:
-          LINE_ACCESS_TOKEN: ${{ secrets.LINE_ACCESS_TOKEN }}
+
+      - name: Run script
         run: python stock_checker.py
