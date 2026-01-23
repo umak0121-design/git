@@ -35,7 +35,7 @@ def check_stock():
             page.wait_for_selector(target_selector, state="attached", timeout=150000)
 
             target_names = ["shohin_0_L_shohin_stock", "shohin_0_M_shohin_stock"]
-            found_stock = True
+            found_stock = False
 
             for name in target_names:
                 locators = page.locator(f'input[name="{name}"]')
