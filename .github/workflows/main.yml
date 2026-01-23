@@ -1,8 +1,8 @@
 name: Gown Stock Checker
 
 on:
-  schedule:
-    - cron: '*/5 * * * *'
+  repository_dispatch:
+    types: [check_event]
   workflow_dispatch: # 手動で実行するボタンを表示させる設定
 
 jobs:
