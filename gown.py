@@ -6,6 +6,7 @@ from playwright.sync_api import sync_playwright
 # --- 設定 ---
 TARGET_URL = "https://www.gown.utcoop.or.jp/" 
 LINE_ACCESS_TOKEN = "RyHSW8Yb1zYUlMNg1Q5a43cFxeaSjF8orn25TB5g4QrJHNYOF/PTuRgVDSsjNYJusACxBAfwWsKJXk+16j8ygPM5JBmSi51sUhYmKyDuS5qJhXmcfVGHv4puUIoBcvhnuFdOZGGpAU5QXPaW0m7M/QdB04t89/1O/w1cDnyilFU="
+STATUS_FILE = "last_status.json"
 # ------------
 
 def send_line_broadcast(text):
@@ -16,6 +17,22 @@ def send_line_broadcast(text):
     }
     data = {'messages': [{'type': 'text', 'text': text}]}
     requests.post(url, headers=headers, data=json.dumps(data))
+
+def load_last_status():
+    """前回の状態を読み込む（ファイルがなければNone）"""
+    if os.path.exists(STATUS_FILE):
+        with open(STATUS_FILE, "r") as f:
+            try:
+                data = json.load(f)
+                return data.get("has_stock")
+            except:
+                return None
+    return None
+
+def save_current_status(has_stock):
+    """現在の状態をファイルに保存する"""
+    with open(STATUS_FILE, "w") as f:
+        json.dump({"has_stock": has_stock}, f)
 
 def check_stock():
     with sync_playwright() as p:
@@ -56,8 +73,23 @@ def check_stock():
             browser.close()
 
 if __name__ == "__main__":
-    if check_stock():
-        print("在庫あり：通知を送信します。")
+
+    current_stock_status = check_stock()
+    last_stock_status = load_last_status()
+
+    if last_stock_status is None:
+        print("初回実行のため、現在の状態を記録します。")
+        save_current_status(current_stock_status)
+
+    elif last_stock_status is False and current_stock_status is True:
+        print("在庫復活を検知しました。")
         send_line_broadcast(f"【在庫復活】ガウンの在庫が復活しました！\n{TARGET_URL}")
+        save_current_status(True)
+
+    elif last_stock_status is True and current_stock_status is False:
+        print("在庫消滅を検知しました。")
+        send_line_broadcast(f"【在庫切れ】ガウンの在庫がなくなりました。")
+        save_current_status(False)
+
     else:
-        print("在庫なし：今回のチェックを終了します。")
+        print("状態に変化はありません。チェックを終了します。")
