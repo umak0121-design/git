@@ -23,5 +23,20 @@ jobs:
           # Playwrightに必要なブラウザとOSの依存ライブラリをインストール
           playwright install chromium --with-deps
 
+      - name: Restore last status
+        uses: actions/cache@v4
+        with:
+          path: last_status.json
+          key: stock-status-${{ github.run_id }}
+          restore-keys: |
+            stock-status-
+
       - name: Run script
         run: python gown.py
+
+      - name: Save status
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: last_status.json
+          key: stock-status-${{ github.run_id }}
